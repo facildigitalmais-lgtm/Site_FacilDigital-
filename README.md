@@ -1,4 +1,3 @@
-
 # Facil Digital+ - Plataforma de Apostilas para Concursos
 
 > Status atual: hardening pre-producao em andamento.
@@ -331,6 +330,179 @@ Os testes devem utilizar bancos isolados e preservar o diretorio `data/`.
 
 Cada nova fase de implementacao deve adicionar ou atualizar cobertura automatizada correspondente.
 
+## Deploy Hostinger Business / Managed Node.js
+
+O Hostinger Business e um alvo de deploy separado da topologia VPS.
+
+Neste modo, a propria Hostinger gerencia:
+
+- processo Node.js;
+- proxy HTTP/HTTPS;
+- certificado TLS;
+- reinicio da aplicacao;
+- integracao com GitHub.
+
+Nao utilize `ecosystem.config.cjs`, `scripts/nginx-config.conf` ou
+`scripts/deploy-hostinger.sh` como Start Command do Hostinger Managed.
+Esses arquivos continuam sendo o runbook oficial do alvo VPS.
+
+### Configuracao do projeto no hPanel
+
+O deploy gerenciado deve utilizar:
+
+    Repository:
+        repositorio GitHub oficial do projeto
+
+    Branch:
+        main
+
+    Node.js:
+        24.x, obrigatoriamente >=24.19.0 e <25
+
+    Build command:
+        npm run build
+
+    Start command:
+        npm run start:hostinger
+
+O Start Command nao deve receber `--prepare-only`.
+
+### Storage persistente no Hostinger Managed
+
+Banco SQLite, backups, uploads e PDFs protegidos nao podem ficar dentro
+do diretorio de deployment gerenciado.
+
+A variavel obrigatoria:
+
+    HOSTINGER_STORAGE_ROOT
+
+deve apontar para um caminho absoluto, privado, gravavel pelo processo
+Node.js e externo ao release.
+
+Nao invente o caminho. Confirme primeiro o caminho absoluto real da conta
+Hostinger atraves das ferramentas disponibilizadas no hPanel/File Manager.
+
+A partir de `HOSTINGER_STORAGE_ROOT`, o runtime deriva por padrao:
+
+    database/prod.db
+    backups/sqlite/
+    uploads/
+    protected/
+
+O runtime converte esses caminhos respectivamente em:
+
+    DATABASE_PATH
+    DATABASE_BACKUP_DIR
+    UPLOAD_ROOT_DIR
+    PROTECTED_PDF_DIR
+
+Overrides manuais continuam permitidos, mas precisam ser absolutos e
+tambem devem ficar fora do diretorio de deployment.
+
+### Ordem do startup gerenciado
+
+O comando:
+
+    npm run start:hostinger
+
+executa:
+
+    validar Node >=24.19.0 <25
+      ->
+    exigir NODE_ENV=production
+      ->
+    validar APP_BASE_URL e NEXT_PUBLIC_BASE_URL
+      ->
+    validar storage fora do release
+      ->
+    preparar diretorios persistentes
+      ->
+    se o banco ja existir:
+        backup SQLite PRE-MIGRATION
+      ->
+    migrations idempotentes
+      ->
+    iniciar Next.js
+
+No primeiro deploy, quando `prod.db` ainda nao existe, nenhum backup vazio
+e criado. As migrations criam e inicializam o banco.
+
+Nos deploys posteriores, o banco existente precisa ser copiado pela Online
+Backup API antes de qualquer migration.
+
+Nenhum seed e executado automaticamente.
+
+### Teste operacional sem iniciar o servidor
+
+Existe um modo operacional destinado a validacao controlada:
+
+    node scripts/hostinger-managed-start.mjs --prepare-only
+
+Esse modo:
+
+- valida a configuracao;
+- prepara os diretorios;
+- cria backup se o banco ja existir;
+- executa migrations;
+- encerra antes de iniciar o Next.js.
+
+`--prepare-only` NAO e um Start Command de producao.
+
+### Variaveis no hPanel
+
+As configuracoes reais devem ser adicionadas pelo painel de variaveis de
+ambiente da aplicacao e nunca versionadas.
+
+Configuracao minima:
+
+    NODE_ENV=production
+    APP_BASE_URL=https://DOMINIO-PUBLICO-ATUAL
+    NEXT_PUBLIC_BASE_URL=https://DOMINIO-PUBLICO-ATUAL
+    HOSTINGER_STORAGE_ROOT=/CAMINHO/ABSOLUTO/CONFIRMADO
+    DATABASE_BACKUP_RETENTION=14
+
+Durante o primeiro deployment de validacao, APP_BASE_URL e
+NEXT_PUBLIC_BASE_URL devem utilizar exatamente o dominio temporario HTTPS
+fornecido pela Hostinger.
+
+Quando `facildigitalmais.com` for conectado definitivamente, ambas devem
+ser alteradas para:
+
+    https://facildigitalmais.com
+
+e a aplicacao deve ser reiniciada/reimplantada.
+
+As credenciais Mercado Pago permanecem fora do primeiro deployment.
+Elas somente serao configuradas durante a etapa especifica de testes
+financeiros.
+
+### Auditoria Hostinger Managed
+
+Execute:
+
+    npm run security:audit:hostinger-managed
+
+O gate Managed e complementar ao gate P0/VPS:
+
+    npm run security:audit
+
+Um nao substitui o outro.
+
+### Prova obrigatoria de persistencia
+
+Antes de migrar o dominio comercial, o ambiente temporario deve provar:
+
+1. primeiro startup cria o banco no storage externo;
+2. dados de teste permanecem depois de restart;
+3. dados permanecem depois de redeploy pelo GitHub;
+4. uploads permanecem depois de restart;
+5. uploads permanecem depois de redeploy;
+6. segundo startup cria backup PRE-MIGRATION;
+7. backup passa por `integrity_check`.
+
+Se qualquer item falhar, o Hostinger Managed nao deve receber o dominio
+comercial enquanto a estrategia de persistencia nao for revista.
+
 ## Deploy Hostinger VPS
 
 A topologia de producao e:
@@ -471,12 +643,15 @@ O Nginx deve preservar corretamente:
 - X-Real-IP;
 - X-Forwarded-For.
 
-Durante a configuracao atual do projeto, scripts operacionais utilizam `tsx`.
+Scripts operacionais de banco e manutencao utilizam `tsx`.
 
-Por isso, o VPS deve instalar as dependencias completas enquanto essa
-dependencia operacional permanecer em `devDependencies`.
+Como `db:backup` e `db:migrate` tambem fazem parte do startup do Hostinger
+Managed, `tsx` permanece em `dependencies` e precisa estar disponivel no
+runtime de producao.
 
-Nao utilizar `npm ci --omit=dev` sem antes refatorar o tooling operacional.
+No VPS, o build continua utilizando `npm ci` completo. Nao remova
+dependencias de desenvolvimento antes do build sem validar novamente toda
+a cadeia de compilacao.
 
 ## Diretorios recomendados em producao
 

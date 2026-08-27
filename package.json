@@ -9,6 +9,7 @@
     "dev": "next dev -H 0.0.0.0 -p 5173",
     "build": "next build",
     "start": "next start",
+    "start:hostinger": "node scripts/hostinger-managed-start.mjs",
     "test": "npm run build && node --test --test-isolation=none tests/rendered-html.test.mjs",
     "lint": "eslint . --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
@@ -96,11 +97,13 @@
     "test:p0-production-security-audit": "NODE_NO_WARNINGS=1 tsx --test --test-isolation=none --no-warnings tests/p0-production-security-audit.test.mjs",
     "payment:diagnostics": "NODE_NO_WARNINGS=1 tsx scripts/payment-diagnostics.ts",
     "security:audit": "node scripts/production-security-audit.mjs",
+    "security:audit:hostinger-managed": "node scripts/hostinger-managed-security-audit.mjs",
+    "test:hostinger-managed-deploy": "NODE_NO_WARNINGS=1 node --test --test-isolation=none --no-warnings tests/hostinger-managed-deploy.test.mjs",
     "test:p0-production-deploy": "NODE_NO_WARNINGS=1 tsx --test --test-isolation=none --no-warnings tests/p0-production-deploy.test.mjs",
     "test:p0-payment-webhook-ledger-schema": "NODE_NO_WARNINGS=1 tsx --test --test-isolation=none --no-warnings tests/p0-payment-webhook-ledger-schema.test.mjs",
     "test:p0-payment-webhook-ledger": "NODE_NO_WARNINGS=1 tsx --test --test-isolation=none --no-warnings tests/p0-payment-webhook-ledger.test.mjs",
     "test:production-build": "rm -rf .next && next build",
-    "test:all": "node scripts/run-test-all.mjs test:phase0 test:phase1 test:phase2 test:phase3 test:phase3b test:phase4 test:phase5 test:phase6 test:phase1-products test:phase2a-storefront test:phase2b-product-page test:phase2c-contest test:phase2d test:phase2e test:phase3a-admin test:phase3b-admin-ui test:phase3c test:phase3d test:phase3e test:phase4-backend test:phase4-admin-ui test:phase4-student-security test:phase4-qa test:p0-payment-schema test:p0-checkout-order test:p0-mercadopago-fail-closed test:p0-checkout-route-fail-closed test:p0-webhook-authentication test:p0-webhook-correlation test:p0-preference-amount test:p0-payment-financial-validation test:p0-payment-state-machine test:p0-refund-chargeback-state test:p0-chargeback-provider test:p0-webhook-http test:p0-checkout-return-state test:p0-entitlement-authority test:p0-payment-observability test:p0-production-security-audit test:p0-payment-webhook-ledger-schema test:p0-payment-webhook-ledger test:p0-production-deploy test:production-build",
+    "test:all": "node scripts/run-test-all.mjs test:phase0 test:phase1 test:phase2 test:phase3 test:phase3b test:phase4 test:phase5 test:phase6 test:phase1-products test:phase2a-storefront test:phase2b-product-page test:phase2c-contest test:phase2d test:phase2e test:phase3a-admin test:phase3b-admin-ui test:phase3c test:phase3d test:phase3e test:phase4-backend test:phase4-admin-ui test:phase4-student-security test:phase4-qa test:p0-payment-schema test:p0-checkout-order test:p0-mercadopago-fail-closed test:p0-checkout-route-fail-closed test:p0-webhook-authentication test:p0-webhook-correlation test:p0-preference-amount test:p0-payment-financial-validation test:p0-payment-state-machine test:p0-refund-chargeback-state test:p0-chargeback-provider test:p0-webhook-http test:p0-checkout-return-state test:p0-entitlement-authority test:p0-payment-observability test:p0-production-security-audit test:p0-payment-webhook-ledger-schema test:p0-payment-webhook-ledger test:p0-production-deploy test:hostinger-managed-deploy test:production-build",
     "validate": "node scripts/validate-all.mjs"
   },
   "dependencies": {
@@ -111,7 +114,8 @@
     "pdf-lib": "^1.17.1",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "recharts": "^3.10.1"
+    "recharts": "^3.10.1",
+    "tsx": "4.23.12"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.2.1",
@@ -123,7 +127,6 @@
     "eslint": "9.39.4",
     "eslint-config-next": "16.2.6",
     "tailwindcss": "4.2.1",
-    "tsx": "4.23.12",
     "typescript": "5.9.3"
   },
   "type": "module",

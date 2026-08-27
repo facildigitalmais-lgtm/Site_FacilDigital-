@@ -744,9 +744,9 @@ describe(
 
         assert.ok(
           packageJson
-            .devDependencies
+            .dependencies
             ?.tsx,
-          "tsx deve estar declarado explicitamente em devDependencies"
+          "tsx deve estar declarado explicitamente em dependencies porque participa do runtime operacional"
         );
       }
     );
