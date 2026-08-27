@@ -588,9 +588,32 @@ function runNpmScript(
 }
 
 
-function runNextServer(
-  env
+export function runNextServer(
+  env,
+  nextArguments =
+    []
 ) {
+  /**
+   * IMPORTANTE:
+   *
+   * O servidor Next.js é iniciado diretamente.
+   *
+   * Não utilizamos `npm run start` aqui porque
+   * `npm start` é o dispatcher universal e, no
+   * Hostinger Managed, retornaria novamente para
+   * runManagedStartup(), causando recursão.
+   */
+  const nextBinary =
+    join(
+      process.cwd(),
+      "node_modules",
+      "next",
+      "dist",
+      "bin",
+      "next"
+    );
+
+
   return new Promise(
     (
       resolvePromise,
@@ -598,10 +621,11 @@ function runNextServer(
     ) => {
       const child =
         spawn(
-          npmCommand(),
+          process.execPath,
           [
-            "run",
+            nextBinary,
             "start",
+            ...nextArguments,
           ],
           {
             cwd:
@@ -699,6 +723,9 @@ function runNextServer(
 export async function runManagedStartup({
   prepareOnly =
     false,
+
+  nextArguments =
+    [],
 } = {}) {
   /**
    * Novos arquivos/diretorios ficam, por padrao:
@@ -813,7 +840,8 @@ export async function runManagedStartup({
 
 
   await runNextServer(
-    configuration.env
+    configuration.env,
+    nextArguments
   );
 }
 
@@ -833,18 +861,31 @@ const executedDirectly =
 if (
   executedDirectly
 ) {
+  const cliArguments =
+    process.argv.slice(
+      2
+    );
+
+
   const prepareOnly =
-    process.argv
-      .slice(
-        2
-      )
-      .includes(
+    cliArguments.includes(
+      "--prepare-only"
+    );
+
+
+  const nextArguments =
+    cliArguments.filter(
+      (
+        argument
+      ) =>
+        argument !==
         "--prepare-only"
-      );
+    );
 
 
   runManagedStartup({
     prepareOnly,
+    nextArguments,
   })
     .catch(
       (

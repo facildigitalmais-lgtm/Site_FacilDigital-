@@ -94,6 +94,7 @@ check(
     for (
       const file
       of [
+        "scripts/start.mjs",
         "scripts/hostinger-managed-start.mjs",
         "scripts/hostinger-managed-security-audit.mjs",
         "tests/hostinger-managed-deploy.test.mjs",
@@ -114,7 +115,7 @@ check(
 
 
 check(
-  "package possui start Hostinger Managed",
+  "package possui dispatcher universal e start Hostinger Managed explícito",
   () => {
     const pkg =
       JSON.parse(
@@ -125,11 +126,54 @@ check(
 
 
     assert(
+      pkg.scripts
+        .start ===
+        "node scripts/start.mjs",
+      "npm start deve utilizar o dispatcher universal"
+    );
+
+
+    assert(
       pkg.scripts[
         "start:hostinger"
       ] ===
         "node scripts/hostinger-managed-start.mjs",
       "start:hostinger incorreto"
+    );
+  }
+);
+
+
+check(
+  "dispatcher ativa Managed somente com HOSTINGER_STORAGE_ROOT",
+  () => {
+    const source =
+      read(
+        "scripts/start.mjs"
+      );
+
+
+    assert(
+      source.includes(
+        "HOSTINGER_STORAGE_ROOT"
+      ),
+      "Dispatcher não utiliza HOSTINGER_STORAGE_ROOT como marcador Managed"
+    );
+
+
+    assert(
+      source.includes(
+        "runManagedStartup"
+      ),
+      "Dispatcher não encaminha Hostinger para runManagedStartup"
+    );
+
+
+    assert(
+      source.includes(
+        "runNextServer"
+      ),
+      "Dispatcher não preserva start Next.js tradicional"
     );
   }
 );
@@ -369,7 +413,7 @@ check(
 
 
 check(
-  "prepare-only nao faz parte do Start Command de producao",
+  "prepare-only nao faz parte de nenhum Start Command de producao",
   () => {
     const pkg =
       JSON.parse(
@@ -394,11 +438,91 @@ check(
 
 
     assert(
+      pkg.scripts
+        .start ===
+        "node scripts/start.mjs",
+      "npm start de producao nao pode utilizar --prepare-only"
+    );
+
+
+    assert(
       pkg.scripts[
         "start:hostinger"
       ] ===
         "node scripts/hostinger-managed-start.mjs",
-      "Start Command de producao nao pode utilizar --prepare-only"
+      "start:hostinger nao pode utilizar --prepare-only"
+    );
+  }
+);
+
+
+check(
+  "Managed inicia Next diretamente sem recursao por npm start",
+  () => {
+    const source =
+      read(
+        "scripts/hostinger-managed-start.mjs"
+      );
+
+
+    const functionStart =
+      source.indexOf(
+        "export function runNextServer("
+      );
+
+
+    const functionEnd =
+      source.indexOf(
+        "export async function runManagedStartup("
+      );
+
+
+    assert(
+      functionStart >=
+        0 &&
+      functionEnd >
+        functionStart,
+      "runNextServer não pôde ser localizado"
+    );
+
+
+    const runNextSource =
+      source.slice(
+        functionStart,
+        functionEnd
+      );
+
+
+    assert(
+      runNextSource.includes(
+        '"node_modules"'
+      ) &&
+      runNextSource.includes(
+        '"next"'
+      ) &&
+      runNextSource.includes(
+        '"dist"'
+      ) &&
+      runNextSource.includes(
+        '"bin"'
+      ),
+      "runNextServer deve localizar o binário Next diretamente"
+    );
+
+
+    assert(
+      runNextSource.includes(
+        "process.execPath"
+      ),
+      "runNextServer deve iniciar Next diretamente pelo Node.js"
+    );
+
+
+    assert(
+      !runNextSource.includes(
+        "npmCommand()"
+      ),
+      "runNextServer não pode retornar para npm start"
     );
   }
 );

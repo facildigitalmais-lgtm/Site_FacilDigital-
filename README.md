@@ -362,10 +362,31 @@ O deploy gerenciado deve utilizar:
     Build command:
         npm run build
 
-    Start command:
-        npm run start:hostinger
+O preset Next.js da Hostinger pode nao exibir um campo de Start Command
+durante o primeiro deployment.
 
-O Start Command nao deve receber `--prepare-only`.
+Por isso, o comando padrao versionado no projeto e:
+
+    npm start
+
+e `npm start` executa:
+
+    node scripts/start.mjs
+
+Quando `HOSTINGER_STORAGE_ROOT` esta configurada, o dispatcher encaminha
+automaticamente para o runtime Hostinger Managed.
+
+Quando `HOSTINGER_STORAGE_ROOT` nao esta configurada, o dispatcher inicia
+o Next.js diretamente e preserva o comportamento tradicional.
+
+O comando explicito:
+
+    npm run start:hostinger
+
+continua disponivel para operacao e diagnostico, mas o deploy nao depende
+de a interface da Hostinger permitir informar esse Start Command.
+
+Nenhum Start Command de producao deve receber `--prepare-only`.
 
 ### Storage persistente no Hostinger Managed
 
@@ -401,11 +422,15 @@ tambem devem ficar fora do diretorio de deployment.
 
 ### Ordem do startup gerenciado
 
-O comando:
+A entrada padrao de producao e:
 
-    npm run start:hostinger
+    npm start
 
-executa:
+O dispatcher `scripts/start.mjs` verifica:
+
+    HOSTINGER_STORAGE_ROOT
+
+Se a variavel estiver configurada, executa o fluxo Managed:
 
     validar Node >=24.19.0 <25
       ->
@@ -422,7 +447,20 @@ executa:
       ->
     migrations idempotentes
       ->
-    iniciar Next.js
+    iniciar Next.js diretamente
+
+O runtime Managed nao retorna para `npm start` ao iniciar o Next.js.
+Isso evita recursao entre o dispatcher e o startup gerenciado.
+
+Sem `HOSTINGER_STORAGE_ROOT`, `npm start` inicia diretamente o Next.js e
+mantem compatibilidade com execucoes que nao utilizam o alvo Managed.
+
+O comando:
+
+    npm run start:hostinger
+
+permanece como entrada explicita do runtime Managed e exige sua
+configuracao correspondente.
 
 No primeiro deploy, quando `prod.db` ainda nao existe, nenhum backup vazio
 e criado. As migrations criam e inicializam o banco.

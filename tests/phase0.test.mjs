@@ -792,7 +792,8 @@ describe(
           packageJson
             .scripts
             .start,
-          "next start"
+          "node scripts/start.mjs",
+          "Start de produção deve utilizar o dispatcher que preserva Next.js nativo e ativa Hostinger Managed quando configurado"
         );
       }
     );

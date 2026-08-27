@@ -37,6 +37,10 @@ import {
   validateNodeRuntime,
 } from "../scripts/hostinger-managed-start.mjs";
 
+import {
+  shouldUseManagedStartup,
+} from "../scripts/start.mjs";
+
 
 const ROOT =
   resolve(
@@ -187,6 +191,46 @@ describe(
               "25.0.0"
             ),
           />=24\.19\.0 <25/
+        );
+      }
+    );
+
+
+    test(
+      "dispatcher deve ativar Managed somente quando HOSTINGER_STORAGE_ROOT estiver configurado",
+      () => {
+        assert.equal(
+          shouldUseManagedStartup(
+            {}
+          ),
+          false
+        );
+
+
+        assert.equal(
+          shouldUseManagedStartup({
+            HOSTINGER_STORAGE_ROOT:
+              "",
+          }),
+          false
+        );
+
+
+        assert.equal(
+          shouldUseManagedStartup({
+            HOSTINGER_STORAGE_ROOT:
+              "   ",
+          }),
+          false
+        );
+
+
+        assert.equal(
+          shouldUseManagedStartup({
+            HOSTINGER_STORAGE_ROOT:
+              "/home/example/facil-digital-data",
+          }),
+          true
         );
       }
     );
@@ -720,7 +764,7 @@ describe(
 
 
     test(
-      "package deve possuir runtime gerenciado e tsx como dependencia runtime",
+      "package deve possuir dispatcher, runtime gerenciado e tsx como dependencia runtime",
       () => {
         const pkg =
           JSON.parse(
@@ -728,6 +772,13 @@ describe(
               "package.json"
             )
           );
+
+
+        assert.equal(
+          pkg.scripts
+            .start,
+          "node scripts/start.mjs"
+        );
 
 
         assert.equal(
@@ -765,6 +816,67 @@ describe(
             "test:all"
           ],
           /\btest:hostinger-managed-deploy\b/
+        );
+      }
+    );
+
+
+    test(
+      "runtime Managed deve iniciar Next diretamente e nao recursar por npm start",
+      () => {
+        const source =
+          readProjectFile(
+            "scripts",
+            "hostinger-managed-start.mjs"
+          );
+
+
+        const functionStart =
+          source.indexOf(
+            "export function runNextServer("
+          );
+
+
+        const functionEnd =
+          source.indexOf(
+            "export async function runManagedStartup("
+          );
+
+
+        assert.ok(
+          functionStart >=
+            0
+        );
+
+
+        assert.ok(
+          functionEnd >
+            functionStart
+        );
+
+
+        const runNextSource =
+          source.slice(
+            functionStart,
+            functionEnd
+          );
+
+
+        assert.match(
+          runNextSource,
+          /process\.execPath/
+        );
+
+
+        assert.match(
+          runNextSource,
+          /"node_modules"[\s\S]*"next"[\s\S]*"dist"[\s\S]*"bin"[\s\S]*"next"/
+        );
+
+
+        assert.doesNotMatch(
+          runNextSource,
+          /npmCommand\s*\(\)/
         );
       }
     );
