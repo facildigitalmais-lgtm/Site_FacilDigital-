@@ -26,7 +26,7 @@ import {
 
 const MINIMUM_NODE_VERSION = [
   24,
-  19,
+  6,
   0,
 ];
 
@@ -129,7 +129,7 @@ export function validateNodeRuntime(
     configurationError(
       [
         "Node.js deve estar na faixa",
-        ">=24.19.0 <25.",
+        ">=24.6.0 <25.",
         `Versao atual: ${version}.`,
       ].join(
         " "

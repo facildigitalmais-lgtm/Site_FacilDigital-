@@ -1,4 +1,6 @@
+markdown
 # Facil Digital+ - Plataforma de Apostilas para Concursos
+
 
 > Status atual: hardening pre-producao em andamento.
 >
@@ -52,7 +54,7 @@ Nao fazem parte da arquitetura atual:
 
 ## Stack tecnica
 
-- Node.js: >=24.19.0 e <25
+- Node.js: >=24.6.0 e <25
 - Next.js: 16.2.6
 - React: 19.2.6
 - TypeScript: 5.9.3
@@ -357,7 +359,14 @@ O deploy gerenciado deve utilizar:
         main
 
     Node.js:
-        24.x, obrigatoriamente >=24.19.0 e <25
+        24.x, obrigatoriamente >=24.6.0 e <25
+
+O Hostinger Business Managed controla o patch da linha 24.x.
+O baseline Managed do projeto acompanha o menor runtime atualmente
+disponibilizado pela plataforma: Node.js 24.6.0.
+
+Versoes posteriores da linha 24.x continuam aceitas automaticamente.
+O alvo VPS pode manter um baseline operacional mais recente.
 
     Build command:
         npm run build
@@ -432,7 +441,7 @@ O dispatcher `scripts/start.mjs` verifica:
 
 Se a variavel estiver configurada, executa o fluxo Managed:
 
-    validar Node >=24.19.0 <25
+    validar Node >=24.6.0 <25
       ->
     exigir NODE_ENV=production
       ->
@@ -764,7 +773,7 @@ Se uma migration, inicializacao ou smoke de producao falhar:
     7. iniciar novamente o processo PM2;
     8. executar integrity_check e smoke test.
 
-Nunca restaure o arquivo SQLite principal enquanto o processo Next.js
+Nunca Restaure o arquivo SQLite principal enquanto o processo Next.js
 estiver utilizando o banco.
 
 Exemplo conceitual, com a aplicacao ja parada:

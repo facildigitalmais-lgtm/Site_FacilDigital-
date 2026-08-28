@@ -208,7 +208,7 @@ check(
 
 
 check(
-  "runtime exige Node 24.19 ou superior dentro da major 24",
+  "runtime exige Node 24.6 ou superior dentro da major 24",
   () => {
     const pkg =
       JSON.parse(
@@ -221,7 +221,7 @@ check(
     assert(
       pkg.engines
         ?.node ===
-        ">=24.19.0 <25",
+        ">=24.6.0 <25",
       "Contrato engines.node foi alterado"
     );
 
@@ -233,10 +233,10 @@ check(
 
 
     assert(
-      /24[\s\S]{0,120}19/.test(
+      /24[\s\S]{0,120}6/.test(
         source
       ),
-      "Startup nao valida baseline Node 24.19"
+      "Startup nao valida baseline Node 24.6"
     );
   }
 );
@@ -309,7 +309,7 @@ check(
       source.includes(
         "deve ficar fora do diretorio de deployment"
       ),
-      "Runtime nao bloqueia storage dentro do release"
+      "Runtime nao bloqueja storage dentro do release"
     );
   }
 );

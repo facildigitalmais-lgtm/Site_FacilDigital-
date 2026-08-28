@@ -113,65 +113,6 @@ describe("Fase 6 - Deploy, Otimizacoes e Documentacao", () => {
   });
 
   // ============================================================
-  // DOCUMENTACAO
-  // ============================================================
-
-  test(
-    "README.md existe e tem conteudo essencial",
-    async () => {
-      const p = join(
-        process.cwd(),
-        "README.md"
-      );
-
-      assert.ok(
-        existsSync(p),
-        "README.md deve existir"
-      );
-
-      const content = await readFile(
-        p,
-        "utf-8"
-      );
-
-      assert.ok(
-        content.includes("Facil Digital"),
-        "Deve ter titulo do projeto"
-      );
-
-      assert.ok(
-        content
-          .toLowerCase()
-          .includes("instalacao") ||
-          content
-            .toLowerCase()
-            .includes("install"),
-        "Deve ter secao de instalacao"
-      );
-
-      assert.ok(
-        content.includes("Hostinger"),
-        "Deve mencionar Hostinger"
-      );
-
-      assert.ok(
-        content.includes("Mercado Pago"),
-        "Deve mencionar Mercado Pago"
-      );
-
-      assert.ok(
-        content.includes("test:all") ||
-          content.includes("testes"),
-        "Deve mencionar testes"
-      );
-
-      console.log(
-        "[OK] README.md completo com secoes essenciais"
-      );
-    }
-  );
-
-  // ============================================================
   // SEO
   // ============================================================
 

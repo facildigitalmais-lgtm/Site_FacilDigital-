@@ -158,13 +158,13 @@ describe(
   "7B - Hostinger Managed deployment",
   () => {
     test(
-      "deve preservar contrato Node >=24.19 e <25",
+      "deve preservar contrato Node >=24.6 e <25",
       () => {
         assert.equal(
           validateNodeRuntime(
-            "24.19.0"
+            "24.6.0"
           ),
-          "24.19.0"
+          "24.6.0"
         );
 
 
@@ -176,12 +176,20 @@ describe(
         );
 
 
+        assert.equal(
+          validateNodeRuntime(
+            "24.19.0"
+          ),
+          "24.19.0"
+        );
+
+
         assert.throws(
           () =>
             validateNodeRuntime(
-              "24.18.9"
+              "24.5.99"
             ),
-          />=24\.19\.0 <25/
+          />=24\.6\.0 <25/
         );
 
 
@@ -190,7 +198,7 @@ describe(
             validateNodeRuntime(
               "25.0.0"
             ),
-          />=24\.19\.0 <25/
+          />=24\.6\.0 <25/
         );
       }
     );
@@ -255,7 +263,7 @@ describe(
                 ),
 
               nodeVersion:
-                "24.19.0",
+                "24.6.0",
             });
 
 
@@ -350,7 +358,7 @@ describe(
                   ),
 
                 nodeVersion:
-                  "24.19.0",
+                  "24.6.0",
               }),
             /fora do diretorio de deployment/
           );
@@ -388,7 +396,7 @@ describe(
                 env,
 
                 nodeVersion:
-                  "24.19.0",
+                  "24.6.0",
               }),
             /NODE_ENV deve ser production/
           );
@@ -426,7 +434,7 @@ describe(
                 env,
 
                 nodeVersion:
-                  "24.19.0",
+                  "24.6.0",
               }),
             /HTTPS publica|localhost/
           );
@@ -464,7 +472,7 @@ describe(
                 env,
 
                 nodeVersion:
-                  "24.19.0",
+                  "24.6.0",
               }),
             /mesma origem/
           );
@@ -505,7 +513,7 @@ describe(
                 env,
 
                 nodeVersion:
-                  "24.19.0",
+                  "24.6.0",
               }),
             /DATABASE_PATH deve ficar fora do diretorio de deployment/
           );

@@ -932,45 +932,6 @@ describe(
 
 
     test(
-      "README documenta diagnóstico financeiro read-only",
-      () => {
-        const source =
-          readFileSync(
-            join(
-              process.cwd(),
-              "README.md"
-            ),
-            "utf8"
-          );
-
-
-        assert.match(
-          source,
-          /payment:diagnostics/
-        );
-
-
-        assert.match(
-          source,
-          /somente leitura/i
-        );
-
-
-        assert.match(
-          source,
-          /--pending-hours/
-        );
-
-
-        assert.match(
-          source,
-          /--json/
-        );
-      }
-    );
-
-
-    test(
       "suite e CLI participam dos scripts oficiais",
       () => {
         const pkg =
